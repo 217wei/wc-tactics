@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>世界盃傳球戰術平台</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <p class="eyebrow">世界盃足球戰術分析 ／ 2018、2022</p>
+    <h1>傳球戰術互動平台</h1>
+    <p class="lede">從球員合作找到進攻回合，逐傳回放，對照模型預測與實際落點。</p>
+  </div>
+  <div class="brand"><img src="handoff/statsbomb-logo.png" alt="StatsBomb"><span>Data provided by StatsBomb</span></div>
+</header>
+
+<section class="filters" id="filters">
+  <label>年份 <select id="fYear"></select></label>
+  <label>比賽 <select id="fMatch"></select></label>
+  <label>球隊 <select id="fTeam"></select></label>
+  <label>球員 <select id="fPlayer"></select></label>
+  <label>節次 <select id="fPeriod"></select></label>
+  <label>時段 <select id="fTime"></select></label>
+  <label>路線 <select id="fLane"></select></label>
+  <button id="fClear" class="ghost">清除條件</button>
+</section>
+
+<section class="row3" id="dashRow">
+  <article class="panel" id="panelA">
+    <header><h2><span class="tag">A</span>合作網路</h2>
+      <div class="seg" id="pairMode"><button data-v="co" class="on">共同參與</button><button data-v="direct">直接互傳</button></div></header>
+    <p class="note">節點大小＝參與回合數；線寬＝合作回合數；線色＝其中含射門的比例。點一條線選取兩人。</p>
+    <div id="viewA" class="chart"></div>
+    <div id="pairInfo" class="pairinfo"></div>
+  </article>
+  <article class="panel" id="panelB">
+    <header><h2><span class="tag">B</span>進攻時間軸</h2><span class="count" id="countB"></span></header>
+    <p class="note">每點一回合，依場次分列、上中下對應左中右路。點選回合開始回放。</p>
+    <div id="viewB" class="chart scroll"></div>
+  </article>
+  <article class="panel" id="panelD">
+    <header><h2><span class="tag">D</span>路線比較</h2>
+      <div class="seg" id="axisSeg"><button data-v="half" class="on">上下半場</button><button data-v="year">兩屆賽事</button><button data-v="pair">有無合作</button></div></header>
+    <p class="note">左、中、右路占比；混合回合仍計入其主要路線，不另成一組。</p>
+    <div id="viewD" class="chart"></div>
+  </article>
+</section>
+
+<section class="replay panel" id="replay">
+  <header class="rhead">
+    <div>
+      <h2><span class="tag">C</span><span class="tag">E</span><span class="tag">F</span>回合回放</h2>
+      <p class="note" id="routeInfo">尚未選擇回合</p>
+    </div>
+    <div class="cases">
+      案例 <button class="ghost" id="caseFr">決賽・法國</button><button class="ghost" id="caseAr">決賽・阿根廷</button>
+    </div>
+  </header>
+  <div class="controls">
+    <button id="bPlay" class="primary" title="播放 / 暫停">▶ 播放</button>
+    <button id="bPrev" title="上一步">⏮ 上一步</button>
+    <button id="bNext" title="下一步">下一步 ⏭</button>
+    <button id="bRestart" title="重播">↺ 重播</button>
+    <input type="range" id="scrub" min="0" max="1" step="0.01" value="0">
+    <span class="clock" id="clock">0.0 s</span>
+    <label>速度 <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    <label>射門模型 <select id="model"></select></label>
+    <label>落點模型 <select id="zoneModel"><option value="cells">Cells</option><option value="transformer">Transformer</option></select></label>
+    <label class="chk"><input type="checkbox" id="blind"> 盲播</label>
+  </div>
+  <div class="replayGrid">
+    <div class="sub">
+      <h3><span class="tag">C</span>動態球場</h3>
+      <div id="viewC" class="pitchbox"></div>
+      <p class="legend">實線＝成功傳球　虛線＝失敗傳球　點線＝帶球　數字＝成功傳球順序（k）</p>
+    </div>
+    <div class="side">
+      <div class="sub">
+        <h3><span class="tag">E</span>射門曲線 <span class="mut" id="modelName"></span></h3>
+        <div id="viewE"></div>
+        <p class="status" id="statusE"></p>
+      </div>
+      <div class="sub">
+        <h3><span class="tag">F</span>落點熱圖
+          <span class="seg small" id="heatMode"><button data-v="pred" class="on">預測</button><button data-v="truth">實際</button></span></h3>
+        <div id="viewF" class="pitchbox"></div>
+        <p class="status" id="statusF"></p>
+      </div>
+    </div>
+  </div>
+</section>
+<footer class="foot">資料：StatsBomb Open Data（2018、2022 世界盃，128 場）。球場 120 × 80，左上角為原點；熱圖每格 10 × 10，由左到右逐列編號 0–95。</footer>
+<div id="tip"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
